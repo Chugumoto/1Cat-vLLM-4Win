@@ -16,7 +16,9 @@ This repository (`Chugumoto/1Cat-vLLM-4Win`) is a **Windows port / packaging for
 
 **How to build:** `scripts\windows\run_build_mvp.cmd` (after `env_build.cmd` / preflight). Details below.
 
-**Runtime wheels (example release):** [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w) — `vllm-*-win_amd64.whl`, `flash_attn_v100-*-win_amd64.whl` (scheme: `1.5.0w` = clean 1Cat 1.5.0 Windows port; `1.5.0.1w` = patched).
+**Runtime wheels (1.5):** [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w) — `vllm-*-win_amd64.whl`, `flash_attn_v100-*-win_amd64.whl` (scheme: `1.5.0w` = clean 1Cat 1.5.0 Windows port; `1.5.0.1w` = patched).
+
+**1.6 launcher pack:** [v1.6.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.6.0.1w) — Qwen3.6 / Qwen4 Hybrid start scripts + measured 1× V100 notes ([RELEASE_NOTES_1.6.0.1w.md](docs/windows/RELEASE_NOTES_1.6.0.1w.md)). No new wheels in that tag; use a local 1.6 venv / build.
 
 **Limits (this fork’s gates):** **1× GPU only** — no TP / NCCL in Windows MVP gates. Upstream Linux headlines that use 4× TP4 are **context only**.
 
@@ -42,6 +44,8 @@ Full runbooks + JSON artifacts: [docs/windows/PERF_GATE.md](docs/windows/PERF_GA
 | 3 | 35B-A3B-NVFP4 MTP-1 / MTP-4 | 60.6 / **69.2** | 42 / 48 | PASS (MTP &lt; no-MTP on this host) |
 | 4 | `drawais/...-Coder-32B-…-NVFP4` | **18.0** | 12 | PASS (after QPN4 `split_k`-by-K) |
 | 4 | `Qwen/Qwen2.5-Coder-32B-Instruct-AWQ` | **28.4** | 19 | PASS (faster decode) |
+| 5 | `JMNI-Labs/...-Qwen4-…-Hybrid-FP8E4M3` graphs 128k (1.6) | **50.7–56.1** | — | PASS (interactive; see Gate 5) |
+| 5 | same + eager + cpu-offload 4 | **~2.6** | — | FAIL for interactive speed |
 
 **Quality canary (Gate 2):** after teardown/`taskkill /T` + UTF-8 HTTP bodies — **SMOKE QUALITY OK** for 9B-AWQ + 27B-AWQ + 27B-NVFP4 (`quality_matrix_20260928-022124.json`).
 
@@ -50,6 +54,7 @@ Full runbooks + JSON artifacts: [docs/windows/PERF_GATE.md](docs/windows/PERF_GA
 - Hybrid MoE 35B-A3B needs `--max-num-batched-tokens` ≥ Mamba block (~2096); scripts use 8192/4096.
 - Linux table rows like ~174 tok/s (35B NVFP4+MTP4) or ~260 tok/s (27B+DFlash2) are **4× TP4**; do not treat them as the Windows 1× pass bar.
 - Prefer `HF_HUB_DISABLE_XET=1`; large ModelOpt repos may need curl prefetch (see `scripts/windows/_prefetch_*.cmd`).
+- Qwen4 Hybrid on 1.6: keep CUDA graphs, util `0.95`, `DUAL_COMPILE=0`, PLE disk/CPU; do **not** combine `--enforce-eager` with CPU offload for chat speed.
 
 ### How tests are run
 
@@ -74,7 +79,7 @@ Use this when you want a **chat / Hermes / Codex** server (not the smoke-perf ha
 
 ### 1. Install runtime (wheels or local build)
 
-Either build (`scripts\windows\run_build_mvp.cmd`) or install release wheels from [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w) into Python 3.12 + Torch 2.10+cu128.
+Either build (`scripts\windows\run_build_mvp.cmd`) or install release wheels from [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w) into Python 3.12 + Torch 2.10+cu128. For the **1.6** launchers below, point the scripts at a 1.6 Windows venv/build (they default to `E:\venvs\1cat-win-1.6`).
 
 ### 2. Prefetch weights
 
@@ -83,6 +88,7 @@ Prefer `HF_HUB_DISABLE_XET=1`. Large ModelOpt NVFP4 repos often hang on Hub/Xet 
 | Model | Prefetch | Local path (after curl) |
 |---|---|---|
 | `nvidia/Qwen3.6-35B-A3B-NVFP4` | `scripts\windows\_prefetch_35b_nvfp4_curl.cmd` | `%USERPROFILE%\.cache\huggingface\hub\models--nvidia--Qwen3.6-35B-A3B-NVFP4\manual` |
+| `JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid-FP8E4M3` | Hub / curl into HF cache; convert MXFP8 dense with `scripts\windows\_convert_qwen4_hybrid_mxfp8_to_fp8e4m3.py` if the publish is still MXFP8 | e.g. `E:\hf-cache\hub\models--JMNI-Labs--Qwen4-35B-A3B-NVFP4-Hybrid-FP8E4M3\manual` |
 | `QuantTrio/Qwen3.6-35B-A3B-AWQ` | Hub `snapshot_download` / smoke script auto-pull | HF cache under `models--QuantTrio--...` |
 | `QuantTrio/Qwen3.6-27B-AWQ` | same | HF cache |
 | `QUASAR-QAT/Qwen3.8-27B-QUASAR-NVFP4` | Hub / smoke | HF cache |
@@ -93,18 +99,34 @@ For 35B NVFP4: if `config.json` / tokenizer files are missing after the curl sha
 
 ### 3. Serve (interactive)
 
-Best measured decode here (~97 tok/s baseline):
+**1.5 (live tree, best measured ~97 tok/s baseline):**
 
 ```bat
 scripts\windows\start-Qwen3.6-35B-A3B-NVFP4.cmd
 ```
 
-What that script does:
+**1.6 Qwen3.6 (256k, tools, port 8005):**
+
+```bat
+scripts\windows\start-Qwen3.6-35B-A3B-NVFP4-1.6.cmd
+```
+
+**1.6 Qwen4 Hybrid FP8E4M3 (recommended 128k / ~50–56 decode tok/s):**
+
+```bat
+scripts\windows\start-Qwen4-35B-Hybrid-FP8E4M3-1.6-128k.cmd
+```
+
+Optional 72k cap: `scripts\windows\start-Qwen4-35B-Hybrid-FP8E4M3-1.6-72k.cmd`. Full stack notes: [RELEASE_NOTES_1.6.0.1w.md](docs/windows/RELEASE_NOTES_1.6.0.1w.md).
+
+What the start scripts do:
 
 - `cd %TEMP%` before `python -m vllm...` (avoids Windows locking `vllm\_C.pyd` when cwd is the repo)
 - `VLLM_SM70_GDN_DECODE_FLASHQLA=0` and `--gdn-prefill-backend triton` (avoids tilelang/TVM WinError 127 on GDN)
-- `--served-model-name qwen36-35b-nvfp4` — **clients must use this id**, not the HF path
-- `--host 127.0.0.1 --port 8005`, `--max-model-len 262144`, tools: `--enable-auto-tool-choice --tool-call-parser qwen3_xml`
+- `--served-model-name` — **clients must use this id**, not the HF path (`qwen36-35b-nvfp4` or `qwen4-35b-hybrid-fp8`)
+- `--host 127.0.0.1 --port 8005` (only one model serve at a time on 1× V100)
+- Qwen3.6: `--max-model-len 262144`, tools `--enable-auto-tool-choice --tool-call-parser qwen3_xml`
+- Qwen4 Hybrid: graphs (no eager), util `0.95`, `DUAL_COMPILE=0`, PLE disk/CPU, `--limit-mm-per-prompt image:4`
 
 Quick API check (PowerShell):
 
@@ -113,7 +135,7 @@ curl.exe http://127.0.0.1:8005/v1/models
 curl.exe http://127.0.0.1:8005/v1/chat/completions -H "Content-Type: application/json" -d "{\"model\":\"qwen36-35b-nvfp4\",\"messages\":[{\"role\":\"user\",\"content\":\"ping\"}],\"max_tokens\":64}"
 ```
 
-Hermes / Codex: set model to `qwen36-35b-nvfp4` and base URL `http://127.0.0.1:8005/v1`.
+Hermes / Codex: base URL `http://127.0.0.1:8005/v1`; model `qwen36-35b-nvfp4` or `qwen4-35b-hybrid-fp8`.
 
 ### 4. Perf / quality gates (automated)
 
@@ -182,8 +204,13 @@ Expected: `PREFLIGHT OK` · `SMOKE IMPORTS OK` · `SMOKE SERVE OK`.
 | `scripts/windows/run_build_mvp.cmd` | Full MVP build driver |
 | `scripts/windows/smoke_*.{cmd,ps1}` | Serve / perf / quality gates |
 | `scripts/windows/_prefetch_*_curl.cmd` | Curl weight download (Hub/Xet workaround) |
-| `scripts/windows/start-Qwen3.6-35B-A3B-NVFP4.cmd` | Interactive serve for 35B NVFP4 (port 8005) |
+| `scripts/windows/start-Qwen3.6-35B-A3B-NVFP4.cmd` | Interactive serve 35B NVFP4 on **1.5** (port 8005) |
+| `scripts/windows/start-Qwen3.6-35B-A3B-NVFP4-1.6.cmd` | Same model on **1.6** venv, 256k |
+| `scripts/windows/start-Qwen4-35B-Hybrid-FP8E4M3-1.6-128k.cmd` | Qwen4 Hybrid graphs 128k on 1.6 |
+| `scripts/windows/start-Qwen4-35B-Hybrid-FP8E4M3-1.6-72k.cmd` | Same stack, 72k cap |
+| `scripts/windows/_convert_qwen4_hybrid_mxfp8_to_fp8e4m3.py` | MXFP8 dense → FP8 E4M3 for SM70 |
 | `docs/windows/PERF_GATE.md` | Full gate runbook + floors |
+| `docs/windows/RELEASE_NOTES_1.6.0.1w.md` | 1.6 launcher / Hybrid release notes |
 | `docs/windows/perf_results/` | JSON/log artifacts |
 | `docs/windows/INVENTORY.md` | Port checklist vs vllm-windows |
 

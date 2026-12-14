@@ -176,3 +176,10 @@ Split `gdn_api.cpp` + `torch_cuda_compat.h` for FlashQLA SM70 (same MSVC/CCCL `s
 ## 2026-09-27 — BUILD MVP OK
 `scripts/windows/run_build_mvp.cmd` completed: `Successfully installed 1cat-vllm-1.5.1.dev0+windows`, `SMOKE IMPORTS OK` (Torch 2.10.0+cu128, flash_attn_v100 1.2.0, V100).
 
+## 2026-12-14 — 1.6 Qwen3.6 / Qwen4 Hybrid launcher pack (`v1.6.0.1w`)
+
+- Added interactive start scripts for a parallel **1.6** Windows venv (`E:\venvs\1cat-win-1.6`) without replacing the live 1.5 `start-Qwen3.6-…NVFP4.cmd`.
+- Qwen4 Hybrid: MXFP8 dense ? FP8 E4M3 convert helper; serve with graphs + util 0.95 + `DUAL_COMPILE=0` + PLE disk/CPU; port 8005; vision `image:4`.
+- Measured on 1× V100-32GB: Hybrid graphs 128k **50.7–56.1** decode tok/s (KV ~7.45 GiB / ~572k); eager+cpu-offload4 ~2.6 tok/s (not for interactive).
+- Docs: `README.windows.md`, `PERF_GATE.md` Gate 5, `docs/windows/RELEASE_NOTES_1.6.0.1w.md`. GitHub release tag `v1.6.0.1w` (launchers/notes; no new wheels).
+

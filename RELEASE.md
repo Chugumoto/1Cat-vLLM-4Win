@@ -455,3 +455,19 @@ reports, and review during this release cycle, including
 [@rivetphilbot](https://github.com/rivetphilbot), and
 [@wfhe](https://github.com/wfhe), as well as upstream vLLM and the broader
 open-source inference community.
+
+---
+
+## Windows fork releases (`1Cat-vLLM-4Win`)
+
+This file documents upstream **1Cat-vLLM 1.5.0** SM70 highlights. Windows
+packaging / gates / launchers for this fork live under `docs/windows/` and
+GitHub Releases on `Chugumoto/1Cat-vLLM-4Win`:
+
+| Tag | What |
+|---|---|
+| [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w) | Windows V100/SM70 wheels (cp312, CUDA 12.8) + Gate 1–4 docs |
+| [v1.6.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.6.0.1w) | Qwen3.6 + Qwen4 Hybrid FP8E4M3 1.6 launchers + measured 1× V100 notes ([RELEASE_NOTES_1.6.0.1w.md](docs/windows/RELEASE_NOTES_1.6.0.1w.md)) |
+
+Scheme: `1.N.0w` = clean Windows port of that 1Cat base; `.1w` / `.2w` = patched
+builds or launcher packs on that base.

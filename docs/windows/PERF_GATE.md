@@ -269,3 +269,35 @@ scripts\windows\smoke_perf_qwen25_coder_32b_awq.cmd
 | Qwen2.5-Coder-32B-Instruct-NVFP4 | 18.007 | Ncodernv=12 | TBD | Post `split_k`-by-K rebuild; slower than AWQ |
 | Qwen2.5-Coder-32B-Instruct-AWQ | 28.392 | Ncoder=19 | TBD | Official Qwen AWQ; faster decode on 1×V100 |
 
+## Gate 5 — Qwen4 Hybrid FP8E4M3 on Windows 1.6 (1× V100)
+
+Interactive / Hermes path for `JMNI-Labs/Qwen4-35B-A3B-NVFP4-Hybrid-FP8E4M3` on the **1.6** Windows tree. Full notes: [RELEASE_NOTES_1.6.0.1w.md](RELEASE_NOTES_1.6.0.1w.md).
+
+- Convert MXFP8 dense linears if needed: `scripts/windows/_convert_qwen4_hybrid_mxfp8_to_fp8e4m3.py`
+- Interactive: `scripts/windows/start-Qwen4-35B-Hybrid-FP8E4M3-1.6-128k.cmd` (72k variant also present)
+- Port: **8005** (shared with Qwen3.6 — one serve at a time)
+- Required: CUDA graphs (no `--enforce-eager`), util `0.95`, `VLLM_SM70_QWEN38_DUAL_COMPILE=0`, PLE disk+CPU offload, no `--cpu-offload-gb` for the 128k speed row
+- Client model id: `qwen4-35b-hybrid-fp8`
+- Vision: `--limit-mm-per-prompt image:4`
+
+### Measured (2026-12-14)
+
+| Profile | decode tok/s | KV | Artifact |
+|---|---:|---|---|
+| Short smoke (max_len 4096) | ~46–48 e2e | — | `perf_qwen4_hybrid_fp8e4m3_1.6_20261214-155311.json` |
+| Eager + cpu-offload 4 + 128k | **~2.6** | ~11.6 GiB / ~889k | `perf_qwen4_hybrid_fp8e4m3_1.6_offload4_20261214-171737.json` |
+| Graphs + util 0.95 + 128k (**PASS**) | **50.7–56.1** | **7.45 GiB / ~572k** | `perf_qwen4_hybrid_fp8e4m3_1.6_graphs_128k_20261214-204308.json` |
+
+### Companion 1.6 launcher — Qwen3.6 NVFP4 256k
+
+- Script: `scripts/windows/start-Qwen3.6-35B-A3B-NVFP4-1.6.cmd`
+- Keeps 1.5 script `start-Qwen3.6-35B-A3B-NVFP4.cmd` for the live 1.5 tree
+- Prefer Qwen3.6 for Hermes long context; Qwen4 Hybrid when Qwen4 / vision is required
+
+### Gate 5 summary
+
+| Profile | tok/s | Floor | Quality | Notes |
+|---|---:|---|---|---|
+| Qwen4 Hybrid graphs 128k (1.6) | 50.7–56.1 | — | smoke | Recommended interactive row |
+| Qwen4 Hybrid eager+offload4 | ~2.6 | — | n/a | Not for chat; context-only experiment |
+
