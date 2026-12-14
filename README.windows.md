@@ -18,7 +18,7 @@ This repository (`Chugumoto/1Cat-vLLM-4Win`) is a **Windows port / packaging for
 
 **Runtime wheels (1.5):** [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w) — `vllm-*-win_amd64.whl`, `flash_attn_v100-*-win_amd64.whl` (scheme: `1.5.0w` = clean 1Cat 1.5.0 Windows port; `1.5.0.1w` = patched).
 
-**1.6 launcher pack:** [v1.6.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.6.0.1w) — Qwen3.6 / Qwen4 Hybrid start scripts + measured 1× V100 notes ([RELEASE_NOTES_1.6.0.1w.md](docs/windows/RELEASE_NOTES_1.6.0.1w.md)). No new wheels in that tag; use a local 1.6 venv / build.
+**1.6 wheels + launchers:** [v1.6.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.6.0.1w) — `vllm-1.6.0.1+w-…win_amd64.whl`, `flash_attn_v100-1.2.0-…`, Qwen3.6 / Qwen4 Hybrid start scripts + notes ([RELEASE_NOTES_1.6.0.1w.md](docs/windows/RELEASE_NOTES_1.6.0.1w.md)).
 
 **Limits (this fork’s gates):** **1× GPU only** — no TP / NCCL in Windows MVP gates. Upstream Linux headlines that use 4× TP4 are **context only**.
 
@@ -79,7 +79,12 @@ Use this when you want a **chat / Hermes / Codex** server (not the smoke-perf ha
 
 ### 1. Install runtime (wheels or local build)
 
-Either build (`scripts\windows\run_build_mvp.cmd`) or install release wheels from [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w) into Python 3.12 + Torch 2.10+cu128. For the **1.6** launchers below, point the scripts at a 1.6 Windows venv/build (they default to `E:\venvs\1cat-win-1.6`).
+Either build (`scripts\windows\run_build_mvp.cmd`) or install release wheels:
+
+- **1.5:** [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w)
+- **1.6:** [v1.6.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.6.0.1w) (`vllm-1.6.0.1+w-cp312-cp312-win_amd64.whl`)
+
+Python 3.12 + Torch 2.10+cu128. The **1.6** start scripts below default to `E:\venvs\1cat-win-1.6`; change the `python.exe` path if you install the wheels into another venv.
 
 ### 2. Prefetch weights
 

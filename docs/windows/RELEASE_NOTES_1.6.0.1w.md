@@ -4,7 +4,22 @@ Windows packaging / serve notes on top of **1Cat-vLLM 1.6** for **1× Tesla V100
 
 Version scheme (unchanged): `1.6.0w` = clean 1.6 Windows port; `1.6.0.1w` / `.2w`… = patched or docs/launcher packs on that base.
 
-> This tag ships **launchers, convert helper, and measured 1× V100 artifacts**. It does **not** rebuild/upload new `vllm-*-win_amd64.whl` assets. Runtime used for the measurements: local `E:\venvs\1cat-win-1.6` (1.6.0.1+w tree). Published 1.5 wheels remain at [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w).
+> Runtime used for the measurements: local `E:\venvs\1cat-win-1.6` (`1.6.0.1+w`). Published 1.5 wheels remain at [v1.5.0.1w](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w).
+
+## Assets
+
+- `vllm-1.6.0.1+w-cp312-cp312-win_amd64.whl` (PEP 440 form of **1.6.0.1w**; same bytes as `1cat_vllm-1.6.0.1+w-…`)
+- `1cat_vllm-1.6.0.1+w-cp312-cp312-win_amd64.whl`
+- `flash_attn_v100-1.2.0-cp312-cp312-win_amd64.whl` (unchanged from `v1.5.0.1w`)
+
+### Install
+
+```bat
+pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cu128
+pip install flash_attn_v100-1.2.0-cp312-cp312-win_amd64.whl
+pip install vllm-1.6.0.1+w-cp312-cp312-win_amd64.whl
+pip install -r requirements/windows.txt
+```
 
 ## What’s in `.1w`
 
@@ -64,6 +79,6 @@ Hermes / Codex: base URL `http://127.0.0.1:8005/v1`, model id `qwen36-35b-nvfp4`
 
 ## Related docs
 
-- [README.windows.md](../../README.windows.md) — download & serve
-- [PERF_GATE.md](PERF_GATE.md) — Gate 5 Qwen4 Hybrid
+- [README.windows.md](https://github.com/Chugumoto/1Cat-vLLM-4Win/blob/v1.6.0.1w/README.windows.md) — download & serve
+- [PERF_GATE.md](https://github.com/Chugumoto/1Cat-vLLM-4Win/blob/v1.6.0.1w/docs/windows/PERF_GATE.md) — Gate 5 Qwen4 Hybrid
 - [v1.5.0.1w wheels](https://github.com/Chugumoto/1Cat-vLLM-4Win/releases/tag/v1.5.0.1w)
