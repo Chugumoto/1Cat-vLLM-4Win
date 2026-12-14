@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-12-14T17:17:37.710556+03:00",
+  "tag": "qwen4_hybrid_fp8e4m3_1.6_offload4",
+  "model": "E:\\hf-cache\\hub\\models--JMNI-Labs--Qwen4-35B-A3B-NVFP4-Hybrid-FP8E4M3\\manual",
+  "host": "127.0.0.1",
+  "port": 8005,
+  "dtype": "float16",
+  "kv_cache_dtype": "fp8_e4m3",
+  "max_model_len": 131072,
+  "gpu_memory_utilization": 0.95,
+  "cpu_offload_gb": 4,
+  "enforce_eager": true,
+  "attention_backend": "FLASH_ATTN_V100",
+  "gdn_prefill_backend": "triton",
+  "max_num_batched_tokens": 4096,
+  "weights_gib": 17.26,
+  "kv_gib": 11.58,
+  "kv_tokens": 888732,
+  "max_tokens": 256,
+  "completion_tokens": 217,
+  "wall_seconds": 86.13631000000169,
+  "e2e_output_tok_s": 2.5,
+  "decode_tok_s_timings": 2.6,
+  "metric": "e2e_output_tok_s",
+  "runs": {
+    "decode_128": {
+      "prompt_tokens": 44,
+      "completion_tokens": 128,
+      "prefill_s": 1.125,
+      "decode_s": 49.14100000000326,
+      "ttft_s": 1.1264441013336182,
+      "wall_s": 50.27237669999886,
+      "prefill_tok_s": 39.1,
+      "decode_tok_s": 2.6,
+      "e2e_output_tok_s": 2.5,
+      "sample_text": " The NVIDIA Tesla V100 is a high-performance GPU built on the Volta architecture, widely used for machine learning inference workloads due to its massive parallel processing capabilities. It features 5,120 CUDA cores, 640 Tensor Coers optim"
+    },
+    "decode_256": {
+      "prompt_tokens": 44,
+      "completion_tokens": 217,
+      "prefill_s": 1.139999999999418,
+      "decode_s": 85.0,
+      "ttft_s": 1.139918327331543,
+      "wall_s": 86.13631000000169,
+      "prefill_tok_s": 38.6,
+      "decode_tok_s": 2.6,
+      "e2e_output_tok_s": 2.5,
+      "sample_text": " The NVIDIA Tesla V100 is a high-performance GPU built on the Volta architecture, widely used for machine learning inference workloads due to its massive parallel processing capabilities. It features 5,120 CUDA cores, 640 Tensor Coers optim"
+    },
+    "prefill_long": {
+      "prompt_tokens": 845,
+      "completion_tokens": 45,
+      "prefill_s": 5.51600000000326,
+      "decode_s": 17.625,
+      "ttft_s": 5.522816181182861,
+      "wall_s": 23.13609549999819,
+      "prefill_tok_s": 153.2,
+      "decode_tok_s": 2.6,
+      "e2e_output_tok_s": 1.9,
+      "sample_text": " • The text consists of a single sentence repeated many times.\n• The sentence is a common English pangram (contains every letter of the alphabet).\n• No additional or unique information is conveyed beyond the repeated sentence."
+    }
+  }
+}
